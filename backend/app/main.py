@@ -3,6 +3,8 @@ from fastapi import (
     WebSocket
 )
 
+from fastapi.middleware.cors import CORSMiddleware
+
 from app.routes import (
     auth_routes,
     threat_routes
@@ -12,13 +14,22 @@ app = FastAPI(
     title="AI Threat Intelligence Platform"
 )
 
+# CORS FIX
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# ROUTES
 app.include_router(auth_routes.router)
 app.include_router(threat_routes.router)
 
 clients = []
 
 @app.websocket("/ws")
-
 async def websocket_endpoint(
     websocket: WebSocket
 ):
@@ -38,7 +49,6 @@ async def websocket_endpoint(
             )
 
 @app.get("/")
-
 def home():
 
     return {
