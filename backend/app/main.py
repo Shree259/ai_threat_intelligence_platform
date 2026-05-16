@@ -1,10 +1,46 @@
-from fastapi import FastAPI
-
-app = FastAPI(
-    title="AI Threat Intelligence Platform",
-    version="1.0.0"
+from fastapi import (
+    FastAPI,
+    WebSocket
 )
 
+from app.routes import (
+    auth_routes,
+    threat_routes
+)
+
+app = FastAPI(
+    title="AI Threat Intelligence Platform"
+)
+
+app.include_router(auth_routes.router)
+app.include_router(threat_routes.router)
+
+clients = []
+
+@app.websocket("/ws")
+
+async def websocket_endpoint(
+    websocket: WebSocket
+):
+
+    await websocket.accept()
+
+    clients.append(websocket)
+
+    while True:
+
+        data = await websocket.receive_text()
+
+        for client in clients:
+
+            await client.send_text(
+                f"Threat Alert: {data}"
+            )
+
 @app.get("/")
+
 def home():
-    return {"message": "AI Threat Intelligence Platform Running"}
+
+    return {
+        "message": "Platform Running"
+    }

